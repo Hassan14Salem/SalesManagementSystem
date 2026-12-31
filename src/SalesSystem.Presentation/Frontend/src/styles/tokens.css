@@ -1,0 +1,260 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Canvas & Surfaces */
+  --color-canvas: 248 250 252;          /* #F8FAFC - Soft off-white */
+  --color-surface: 255 255 255;         /* #FFFFFF - Pure white */
+  --color-surface-muted: 241 245 249;   /* #F1F5F9 - Light slate */
+  --color-surface-elevated: 255 255 255;
+  --color-border: 226 232 240;          /* #E2E8F0 - Neutral border */
+  --color-border-subtle: 241 245 249;   /* #F1F5F9 - Very soft divider */
+
+  /* Brand / Primary Palette (Calm Teal) */
+  --color-primary: 15 118 110;          /* #0F766E - Deep Teal */
+  --color-primary-hover: 17 94 89;      /* #115E59 - Teal 800 */
+  --color-primary-soft: 240 253 250;    /* #F0FDFA - Teal 50 */
+  --color-primary-muted: 204 251 241;   /* #CCFBF1 - Teal 100 */
+
+  /* Accent Palette (Muted Professional Blue) */
+  --color-accent: 2 132 199;            /* #0284C7 - Sky 600 */
+  --color-accent-hover: 3 105 161;      /* #0369A1 - Sky 700 */
+  --color-accent-soft: 240 249 255;     /* #F0F9FF - Sky 50 */
+
+  /* Typography / Text Palette */
+  --color-ink: 15 23 42;                /* #0F172A - Slate 900 */
+  --color-ink-secondary: 71 85 105;     /* #475569 - Slate 600 */
+  --color-ink-muted: 148 163 184;       /* #94A3B8 - Slate 400 */
+
+  /* Semantic Feedback Statuses */
+  --color-danger: 185 28 28;            /* #B91C1C - Red 700 */
+  --color-danger-soft: 254 242 242;     /* #FEF2F2 - Red 50 */
+  --color-success: 4 120 87;            /* #047857 - Emerald 700 */
+  --color-success-soft: 236 253 245;    /* #ECFDF5 - Emerald 50 */
+  --color-warning: 217 119 6;           /* #D97706 - Amber 600 */
+  --color-warning-soft: 254 243 199;    /* #FEF3C7 - Amber 100 */
+  --color-info: 37 99 235;              /* #2563EB - Blue 600 */
+  --color-info-soft: 239 246 255;       /* #EFF6FF - Blue 50 */
+}
+
+@layer base {
+  body {
+    @apply bg-canvas text-ink font-sans antialiased selection:bg-primary-soft selection:text-primary;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Custom subtle scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+  }
+}
+
+@layer components {
+  /* ===================================================
+     BUTTONS
+     =================================================== */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-control px-4 py-2 text-sm font-medium transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:opacity-50 disabled:cursor-not-allowed min-h-[38px] select-none;
+  }
+
+  .btn-sm {
+    @apply btn px-2.5 py-1 text-xs min-h-[32px];
+  }
+
+  .btn-lg {
+    @apply btn px-5 py-2.5 text-base min-h-[44px];
+  }
+
+  .btn-primary {
+    @apply btn bg-primary text-white hover:bg-primary-hover shadow-sm hover:shadow active:scale-[0.99];
+  }
+
+  .btn-secondary {
+    @apply btn bg-surface text-ink border border-border hover:bg-surface-muted hover:border-slate-300 shadow-xs;
+  }
+
+  .btn-ghost {
+    @apply btn bg-transparent text-ink-secondary hover:bg-surface-muted hover:text-ink;
+  }
+
+  .btn-danger {
+    @apply btn bg-danger-soft text-danger border border-red-200 hover:bg-red-100/80 hover:border-red-300;
+  }
+
+  .btn-warning {
+    @apply btn bg-warning-soft text-amber-800 border border-amber-200 hover:bg-amber-200/70;
+  }
+
+  .btn-icon {
+    @apply inline-flex items-center justify-center p-2 rounded-control text-ink-muted hover:text-ink hover:bg-surface-muted transition-colors min-h-[36px] min-w-[36px];
+  }
+
+  /* ===================================================
+     FORM CONTROLS
+     =================================================== */
+  .input-field {
+    @apply w-full rounded-control border border-border bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-muted transition-colors duration-150 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:bg-surface-muted disabled:text-ink-muted disabled:cursor-not-allowed min-h-[38px];
+  }
+
+  .input-sm {
+    @apply input-field px-2.5 py-1 text-xs min-h-[32px];
+  }
+
+  .label-text {
+    @apply block text-xs font-semibold uppercase tracking-wider text-ink-secondary mb-1.5;
+  }
+
+  .field-required {
+    @apply text-danger font-bold ms-1;
+  }
+
+  .field-hint {
+    @apply block text-[11px] text-ink-muted mt-1;
+  }
+
+  .field-error {
+    @apply block text-xs font-medium text-danger mt-1;
+  }
+
+  /* ===================================================
+     CARDS & SURFACES
+     =================================================== */
+  .card {
+    @apply rounded-card border border-border bg-surface shadow-xs transition-shadow duration-150;
+  }
+
+  .card-header {
+    @apply flex items-center justify-between border-b border-border px-5 py-3.5 bg-surface;
+  }
+
+  .card-body {
+    @apply p-5;
+  }
+
+  .card-footer {
+    @apply flex items-center justify-between border-t border-border px-5 py-3 bg-surface-muted/30;
+  }
+
+  .stat-card {
+    @apply card p-5 relative overflow-hidden flex flex-col justify-between;
+  }
+
+  /* ===================================================
+     BADGES & CHIPS
+     =================================================== */
+  .badge {
+    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap;
+  }
+
+  .badge-success {
+    @apply badge bg-success-soft text-success border border-emerald-200/60;
+  }
+
+  .badge-danger {
+    @apply badge bg-danger-soft text-danger border border-red-200/60;
+  }
+
+  .badge-warning {
+    @apply badge bg-warning-soft text-amber-800 border border-amber-200/60;
+  }
+
+  .badge-info {
+    @apply badge bg-info-soft text-info border border-blue-200/60;
+  }
+
+  .badge-neutral {
+    @apply badge bg-surface-muted text-ink-secondary border border-border;
+  }
+
+  /* ===================================================
+     PAGE HEADER & BREADCRUMBS
+     =================================================== */
+  .page-header {
+    @apply flex flex-wrap items-center justify-between gap-4 mb-6;
+  }
+
+  .page-title {
+    @apply text-xl font-bold tracking-tight text-ink;
+  }
+
+  .page-subtitle {
+    @apply text-xs text-ink-muted mt-0.5;
+  }
+
+  .breadcrumb {
+    @apply flex items-center gap-1.5 text-xs text-ink-muted mb-1;
+  }
+
+  .breadcrumb-link {
+    @apply hover:text-primary transition-colors cursor-pointer;
+  }
+
+  .breadcrumb-separator {
+    @apply text-ink-muted/60 select-none;
+  }
+
+  /* ===================================================
+     TABLE CELL UTILITIES
+     =================================================== */
+  .th-cell {
+    @apply px-4 py-3 text-start text-xs font-semibold uppercase tracking-wider text-ink-secondary bg-surface-muted/70 border-b border-border select-none whitespace-nowrap;
+  }
+
+  .td-cell {
+    @apply px-4 py-3 text-sm text-ink border-b border-border align-middle;
+  }
+}
+
+/* ===================================================
+   PRINT STYLESHEET
+   =================================================== */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    font-size: 11pt !important;
+  }
+
+  aside, header, #toast-root, [data-modal-close], .no-print {
+    display: none !important;
+  }
+
+  main {
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  .card {
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  table {
+    page-break-inside: auto;
+  }
+
+  tr {
+    page-break-inside: avoid;
+    page-break-after: auto;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  tfoot {
+    display: table-footer-group;
+  }
+}

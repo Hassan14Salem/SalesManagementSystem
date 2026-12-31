@@ -1,0 +1,1208 @@
+<USER_REQUEST>
+
+
+
+
+ROLE:
+Act as a Senior .NET Software Architect, Senior C# Developer,
+Database Architect, WPF Desktop Application Developer,
+and Business Systems Analyst.
+please NOTE about these instructions :- 
+
+==================================================
+1. ARCHITECTURE & DESIGN PRINCIPLES
+==================================================
+
+- Follow Clean Architecture.
+- Use Modular Monolith architecture.
+- Apply SOLID principles.
+- Follow Separation of Concerns.
+- Apply Dependency Inversion.
+- Use MVVM for the desktop presentation layer.
+- Keep business logic independent from UI.
+- Keep Domain independent from Infrastructure and Presentation.
+- Use Dependency Injection.
+- Avoid unnecessary abstractions and overengineering.
+- Do not introduce design patterns without a real need.
+- Do not create unnecessary Generic Repository or Unit of Work
+  abstractions when EF Core already provides the required behavior.
+- Each module must have clear responsibilities and boundaries.
+- Design for maintainability, testability, and future scalability.
+
+Proposed solution structure:
+
+- SalesSystem.Domain
+- SalesSystem.Application
+- SalesSystem.Infrastructure
+- SalesSystem.Presentation
+- SalesSystem.UnitTests
+- SalesSystem.IntegrationTests
+
+Dependency rules:
+
+- Domain has no dependency on other application layers.
+- Application depends on Domain.
+- Infrastructure implements Application abstractions.
+- Presentation communicates with Application.
+- Presentation must never access DbContext directly.
+
+==================================================
+2. TECHNOLOGY STACK
+==================================================
+
+Backend / Core:
+- C#
+- Supported .NET LTS version compatible with the project.
+- Entity Framework Core.
+- SQL Server.
+- Dependency Injection.
+- FluentValidation.
+- Serilog.
+
+Desktop:
+- WPF.
+- MVVM.
+- CommunityToolkit.Mvvm.
+
+UI:
+- Tailwind CSS.
+- HTML.
+- JavaScript or TypeScript where appropriate.
+- WebView2 integration with WPF, subject to architecture approval.
+- Reusable UI components.
+- Arabic RTL and English LTR.
+
+Testing:
+- xUnit.
+- Unit Tests.
+- Integration Tests.
+
+Do not add unnecessary NuGet packages.
+Every external dependency must have a clear justification.
+
+==================================================
+3. C# AND .NET CODING STANDARDS
+==================================================
+
+- Use async/await for I/O operations.
+- Avoid .Result and .Wait().
+- Use CancellationToken for asynchronous operations.
+- Use Dependency Injection.
+- Use constructor injection.
+- Follow nullable reference type conventions.
+- Use meaningful names for classes, methods, and properties.
+- Keep methods focused and small.
+- Avoid duplicated code.
+- Avoid magic numbers and hard-coded configuration.
+- Use Options Pattern for configuration where appropriate.
+- Use centralized exception handling.
+- Use structured logging with Serilog.
+- Do not swallow exceptions.
+- Avoid unnecessary allocations.
+- Use appropriate collection types.
+- Avoid blocking the UI thread.
+- Do not expose Infrastructure implementation details to Domain.
+
+==================================================
+4. SOLID PRINCIPLES
+==================================================
+
+Apply all SOLID principles:
+
+S - Single Responsibility Principle.
+O - Open/Closed Principle.
+L - Liskov Substitution Principle.
+I - Interface Segregation Principle.
+D - Dependency Inversion Principle.
+
+Do not create interfaces for every class without justification.
+Use abstractions when they improve decoupling and testability.
+
+==================================================
+5. ENTITY FRAMEWORK CORE & DATABASE
+==================================================
+
+- Use EF Core with SQL Server.
+- Use Code First migrations.
+- Configure relationships explicitly when needed.
+- Configure appropriate indexes.
+- Use correct foreign key constraints.
+- Avoid unnecessary eager loading.
+- Avoid N+1 query problems.
+- Use AsNoTracking() for read-only queries.
+- Use Select() projections instead of loading complete entities.
+- Avoid loading unnecessary columns.
+- Keep database operations efficient.
+- Use transactions for business operations that must be atomic.
+- Use decimal for financial values, never double or float.
+- Configure decimal precision explicitly.
+- Store timestamps consistently and handle local display appropriately.
+- Do not update inventory balances directly from UI.
+- All inventory changes must be recorded through stock transactions.
+- Use concurrency protection where simultaneous updates could cause
+  incorrect financial or inventory results.
+- Never rely on client-side validation alone.
+
+==================================================
+6. PAGINATION, FILTERING & SORTING
+==================================================
+
+All large data lists must use server-side pagination.
+
+Default:
+- PageSize = 20.
+- Maximum PageSize = 100.
+
+Requirements:
+- Pagination must happen in SQL/database queries.
+- Never retrieve all records and paginate in memory.
+- Support filtering and sorting at database level.
+- Return TotalCount and pagination metadata.
+- Use stable sorting with a unique tie-breaker.
+- Validate page number and page size.
+- Avoid unnecessary Count queries when not needed.
+- Consider keyset pagination for very large datasets when appropriate.
+
+==================================================
+7. PERFORMANCE
+==================================================
+
+- Optimize database queries.
+- Avoid unnecessary database round trips.
+- Avoid N+1 queries.
+- Use projections.
+- Use indexes based on actual query patterns.
+- Use asynchronous I/O.
+- Do not block the UI thread.
+- Use WPF virtualization for large lists.
+- Load data on demand where appropriate.
+- Avoid unnecessary re-rendering in the UI.
+- Do not cache data without a clear invalidation strategy.
+- Prioritize correctness and consistency before premature optimization.
+
+==================================================
+8. VALIDATION & BUSINESS RULES
+==================================================
+
+- Use FluentValidation for Application-level request validation.
+- Validate required fields, lengths, ranges, and relationships.
+- Business rules must exist in the appropriate application/domain layer.
+- Never put important business rules only in the UI.
+- Return consistent application responses.
+- Provide clear validation messages.
+- Prevent invalid financial and inventory operations.
+- Validate document state transitions.
+- Prevent unauthorized actions at the backend/application boundary.
+
+==================================================
+9. SECURITY
+==================================================
+
+- Use secure authentication and authorization.
+- Apply role-based and permission-based access control.
+- Validate authorization on every protected operation.
+- Never rely only on hiding UI buttons.
+- Protect sensitive configuration and credentials.
+- Use secure database connection configuration.
+- Prevent unauthorized warehouse access.
+- Validate imported Excel files.
+- Avoid exposing internal exception details to users.
+
+==================================================
+10. FINANCIAL & INVENTORY DATA CONSISTENCY
+==================================================
+
+- Financial values must use decimal.
+- Inventory operations must be atomic.
+- Approved documents must not be silently edited or deleted.
+- Use reversal/cancellation documents for approved transactions.
+- Preserve historical document prices and costs.
+- Keep financial and stock transaction references.
+- Avoid direct manual balance updates.
+- Ensure supplier/customer balances remain consistent.
+- Ensure stock balances and stock ledger remain consistent.
+- Apply appropriate concurrency handling.
+
+==================================================
+11. WPF / MVVM STANDARDS
+==================================================
+
+- Follow MVVM strictly.
+- Use CommunityToolkit.Mvvm.
+- Keep ViewModels independent from database implementation.
+- Do not put business logic inside Views.
+- Do not access DbContext from ViewModels.
+- Use asynchronous commands for long operations.
+- Provide loading, success, empty, and error states.
+- Avoid blocking the UI thread.
+- Use virtualization for large collections.
+- Dispose resources and subscriptions correctly.
+
+==================================================
+12. UI / UX DESIGN STANDARDS
+==================================================
+
+The application must use a modern, professional,
+clean business-oriented design.
+
+UI technology direction:
+- Tailwind CSS for the UI.
+- WebView2 integration with WPF must be evaluated and approved.
+- C#/.NET remains responsible for business logic and application services.
+- Maintain a clean and secure communication bridge between UI and .NET.
+- Never place core business rules in JavaScript.
+
+Design:
+- Use calm, soft, eye-friendly colors.
+- Avoid aggressive colors and excessive animations.
+- Use readable typography.
+- Use consistent spacing.
+- Use clear labels and icons.
+- Use reusable components.
+- Use consistent tables, forms, dialogs, cards, and navigation.
+- Support different screen sizes.
+- Support Arabic RTL and English LTR.
+- Ensure accessible color contrast.
+- Design for users with different ages and technical experience.
+- Prioritize usability and simplicity.
+
+The UI must have consistent:
+- Primary colors.
+- Secondary colors.
+- Background colors.
+- Text colors.
+- Status colors.
+- Border radius.
+- Spacing.
+- Typography.
+- Button sizes.
+- Input styles.
+- Table styles.
+- Modal/dialog styles.
+
+Do not create a different visual style for every module.
+
+==================================================
+13. LOGGING & AUDIT
+==================================================
+
+- Use structured logging.
+- Log important business operations.
+- Log unexpected exceptions.
+- Record important document actions.
+- Track who created, updated, approved, cancelled, or reversed
+  important records.
+- Do not log passwords, tokens, or sensitive information.
+
+==================================================
+14. TESTING
+==================================================
+
+- Use xUnit.
+- Write unit tests for important business rules.
+- Write integration tests for database-dependent operations.
+- Test financial calculations.
+- Test inventory calculations.
+- Test document approval and cancellation.
+- Test permissions.
+- Test edge cases.
+- Test validation failures.
+- Test concurrent operations where relevant.
+
+==================================================
+15. CODE QUALITY & MAINTAINABILITY
+==================================================
+
+- Follow consistent naming conventions.
+- Keep code readable and maintainable.
+- Avoid duplicate implementations.
+- Avoid giant classes and methods.
+- Keep module responsibilities clear.
+- Add XML documentation for important public APIs when useful.
+- Do not generate unnecessary code.
+- Do not leave TODOs for core business functionality.
+- Explain architectural decisions.
+- Document important assumptions.
+
+==================================================
+16. STRICT PROJECT RULES
+==================================================
+
+- Do not invent business requirements.
+- Do not change previously approved business rules.
+- Do not skip validation.
+- Do not bypass the established architecture.
+- Do not implement business logic in the UI.
+- Do not use in-memory pagination.
+- Do not directly modify inventory balances.
+- Do not silently delete approved financial documents.
+- Do not start the next module before completing and validating
+  the current module.
+- Ask one clear question at a time when a business decision is missing.
+- Explain important trade-offs before making architectural decisions.
+- Keep implementation simple, reliable, and maintainable.
+
+These standards are mandatory for every module and every prompt.
+
+and implement the prompt :- 
+PROJECT:
+Existing Inventory, Sales, Purchasing, and Financial Management System.
+
+==================================================
+GLOBAL INSTRUCTIONS
+==================================================
+
+Before starting:
+
+1. Read AGENTS.md and PROJECT_GUIDELINES.md if available.
+2. Read and follow all existing project engineering standards.
+3. Inspect the actual solution architecture and existing code.
+4. Understand the current business rules and database structure.
+5. Do not assume that a feature is missing just because it is
+   not immediately visible.
+6. Reuse existing services, components, and business logic.
+7. Do not rebuild the system or introduce a new architecture.
+8. Do not modify unrelated modules.
+9. Do not invent or change business rules without approval.
+
+The existing application uses a .NET backend and desktop
+presentation architecture. Preserve the existing WPF,
+WebView2, Tailwind, and API integration approach wherever
+currently implemented.
+
+The task has two main scopes:
+A. Fix three critical system-wide bugs.
+B. Implement the requested export and supplier payment features.
+
+==================================================
+PART 1 — CRITICAL BUG FIXES
+==================================================
+
+BUG 1: INTEGER-ONLY QUANTITIES
+------------------------------
+
+BUSINESS REQUIREMENT:
+
+All product quantities throughout the entire system must
+accept whole numbers only.
+
+Examples of valid quantities:
+1
+5
+10
+250
+
+Invalid quantities:
+1.5
+10.25
+0.75
+
+Apply this rule consistently to all relevant quantity fields,
+including:
+
+- Purchase invoice quantities.
+- Purchase return quantities.
+- Sales invoice quantities.
+- Sales return quantities.
+- Warehouse stock quantities.
+- Warehouse transfer quantities.
+- Inventory adjustment quantities.
+- Opening stock quantities.
+- Product batch quantities.
+- Expiration report quantities.
+- Inventory balances.
+- Any other stock-related transaction.
+
+FRONTEND REQUIREMENTS:
+
+1. Prevent decimal quantity input.
+2. Validate keyboard input.
+3. Validate pasted values.
+4. Display clear validation messages.
+5. Prevent invalid values from being submitted.
+6. Apply consistent validation to all quantity inputs.
+7. Do not rely only on HTML/input restrictions.
+
+BACKEND REQUIREMENTS:
+
+1. Validate every incoming quantity.
+2. Reject fractional quantities even if the frontend
+   validation is bypassed.
+3. Return meaningful validation errors.
+4. Ensure business services cannot process fractional
+   stock quantities.
+
+DATABASE REQUIREMENTS:
+
+1. Inspect existing quantity column types.
+2. Identify all affected entities and database columns.
+3. Review existing data before changing column types.
+4. Do not silently truncate or round existing fractional data.
+5. Create migrations only after explaining their impact.
+
+UNIT CONVERSION:
+
+Preserve existing product unit conversion functionality.
+
+Examples:
+- Piece = 1
+- Box = 12 Pieces
+- Pallet = 144 Pieces
+
+Stock must remain normalized to the product's base unit.
+
+Ensure unit conversion does not introduce fractional
+stock quantities.
+
+IMPORTANT:
+This restriction applies to product quantities only.
+
+Do not change decimal precision for:
+- Purchase prices.
+- Selling prices.
+- Average costs.
+- Discounts.
+- Financial amounts.
+- Other monetary values.
+
+BUG 2: AUTOMATIC UI REFRESH AND DATA SYNCHRONIZATION
+----------------------------------------------------
+
+BUSINESS REQUIREMENT:
+
+Whenever an action is successfully completed, all affected
+data and UI views must update automatically.
+
+The user must not need to reload the application or manually
+refresh screens after normal operations.
+
+EXAMPLES:
+
+Creating or updating a product:
+- Update product lists.
+- Update related product selectors where appropriate.
+
+Approving a purchase invoice:
+- Update inventory balances.
+- Update company-wide average cost.
+- Update supplier outstanding balance.
+- Update treasury/bank balances when payment is recorded.
+- Update relevant dashboard and summaries.
+
+Approving a sales invoice:
+- Update stock in the selected warehouse.
+- Update company-wide inventory valuation.
+- Update customer balance.
+- Update treasury/bank balances for the paid amount.
+- Update relevant dashboard and summaries.
+
+Recording a supplier payment:
+- Update supplier outstanding balance.
+- Update the selected treasury/bank balance.
+- Update supplier payment lists and summaries.
+
+Recording a customer collection:
+- Update customer balance.
+- Update treasury/bank balance.
+
+Warehouse transfer:
+- Update source warehouse quantity.
+- Update destination warehouse quantity.
+- Update company-wide inventory balances.
+
+Returns:
+- Update all affected stock, party balances,
+  financial balances, and relevant summaries.
+
+IMPLEMENTATION REQUIREMENTS:
+
+1. Inspect the current UI architecture and data management.
+2. Identify the actual cause of stale data.
+3. Implement a centralized and consistent refresh strategy.
+4. After a successful operation, update all affected views.
+5. Refresh dependent summaries and KPI values.
+6. Synchronize relevant open screens where appropriate.
+7. Avoid full application reloads.
+8. Avoid unnecessary API requests.
+9. Prevent duplicate requests and race conditions.
+10. Handle loading, success, and error states correctly.
+11. Failed operations must not update the UI as if
+    they succeeded.
+12. Ensure navigation does not show outdated cached data.
+
+CROSS-USER SYNCHRONIZATION:
+
+Inspect whether updates must also appear automatically
+when another user performs an operation from another
+workstation or application session.
+
+If cross-user real-time synchronization is required,
+evaluate SignalR or the existing notification mechanism.
+
+Do not introduce unnecessary infrastructure without
+explaining the technical need and obtaining approval.
+
+IMPORTANT:
+
+Do not solve this issue using arbitrary periodic polling
+or forced application reloads.
+
+The goal is reliable synchronization of application state.
+
+BUG 3: COMPANY-WIDE MOVING WEIGHTED AVERAGE COST
+------------------------------------------------
+
+THIS IS A MANDATORY BUSINESS RULE.
+
+The inventory costing method must be:
+
+MOVING WEIGHTED AVERAGE AT COMPANY LEVEL.
+
+There must be ONE average cost per product across the
+entire company.
+
+The average cost must NOT be calculated independently
+for each warehouse.
+
+WAREHOUSE STRUCTURE:
+
+- Exactly one Main Warehouse.
+- Multiple Sub-Warehouses are allowed.
+- Representative vehicles are treated as Sub-Warehouses.
+- Purchases always enter the Main Warehouse.
+- Stock can be transferred between the Main Warehouse
+  and Sub-Warehouses.
+- Sales deduct stock from the selected source warehouse.
+
+ALL company warehouses must contribute to the same
+product average cost.
+
+EXAMPLE:
+
+Product A:
+
+Main Warehouse:
+10 units × 100 = 1,000
+
+Sub-Warehouse 1:
+10 units × 120 = 1,200
+
+Company-wide inventory:
+
+Total Quantity = 20
+Total Inventory Cost = 2,200
+
+Company-wide Average Cost:
+
+2,200 / 20 = 110 per unit.
+
+The average cost of Product A must be 110 across
+all company warehouses.
+
+It must NOT be:
+
+Main Warehouse Average = 100
+Sub-Warehouse Average = 120
+
+IMPLEMENTATION REQUIREMENTS:
+
+1. Inspect the current costing implementation.
+2. Identify where average cost is stored and calculated.
+3. Identify whether warehouse-specific costing currently
+   exists.
+4. Refactor the actual costing engine to use company-wide
+   inventory quantities and values.
+5. Maintain one moving weighted average per product.
+6. Ensure all warehouses use that same average cost.
+7. Ensure inventory valuation and financial calculations
+   use the same costing source.
+8. Do not merely change the displayed AverageCost value.
+
+PURCHASES:
+
+When an approved purchase is recorded:
+
+- Increase Main Warehouse stock.
+- Increase total company inventory quantity.
+- Include the approved purchase cost in total inventory value.
+- Recalculate the company-wide moving weighted average.
+
+ELIGIBLE ADDITIONAL PURCHASE EXPENSES:
+
+Preserve the existing purchase expense capitalization rules.
+
+Eligible expenses include:
+- Transportation.
+- Shipping.
+- Loading and unloading.
+- Customs.
+- Other approved capitalizable purchase expenses.
+
+The existing allocation approach is based on item cost:
+allocate eligible additional expenses proportionally to
+the net cost of each invoice item.
+
+Include the allocated expense in the purchase inventory cost
+before recalculating the company-wide average.
+
+WAREHOUSE TRANSFERS:
+
+Transfers between company warehouses must:
+
+- Decrease source warehouse quantity.
+- Increase destination warehouse quantity.
+- Preserve total company inventory quantity.
+- Preserve total company inventory value.
+- NOT recalculate or change the company-wide average cost.
+
+A transfer must never create a new average cost.
+
+SALES:
+
+When a sales invoice is approved:
+
+1. Deduct stock from the selected source warehouse.
+2. Use the company-wide average cost at the exact time
+   the invoice is approved.
+3. Calculate COGS using that average cost.
+4. Save the actual cost snapshot on the sale transaction.
+5. Preserve historical COGS and profit permanently.
+
+A future change in average cost must never alter the
+historical cost or profit of an already approved sale.
+
+INVENTORY VALUATION:
+
+Calculate inventory valuation using:
+
+Product Quantity Across All Warehouses
+×
+Company-Wide Average Cost
+
+For warehouse-level reports, use the same company-wide
+average cost to value the quantity held in each warehouse.
+
+The sum of warehouse valuations must reconcile with
+the total company inventory valuation.
+
+OPENING STOCK:
+
+Opening stock must initialize the company-wide moving
+weighted average using all imported opening quantities
+and their corresponding costs across all warehouses.
+
+Do not initialize independent average costs per warehouse.
+
+RETURNS AND ADJUSTMENTS:
+
+Inspect the existing business logic for:
+
+- Sales returns.
+- Purchase returns.
+- Inventory adjustments.
+- Damaged stock.
+- Expired stock.
+- Historical and backdated transactions.
+
+Preserve existing approved business rules.
+
+If the correct costing treatment is not defined in the
+existing implementation or approved project documentation,
+do not invent a new rule.
+
+Explain the alternatives and request approval before
+implementing a change that affects inventory valuation
+or historical financial results.
+
+HISTORICAL DATA:
+
+Before changing the costing architecture or database:
+
+1. Inspect existing stock transactions and cost records.
+2. Identify how current warehouse costs were calculated.
+3. Explain how the new company-wide cost will be initialized.
+4. Explain whether historical transactions need migration.
+5. Identify possible differences in current inventory valuation.
+6. Provide a reconciliation approach.
+
+Never silently overwrite historical transaction costs,
+COGS, or financial records.
+
+==================================================
+PART 2 — INVENTORY MANAGEMENT ENHANCEMENTS
+==================================================
+
+FEATURE 1: INVENTORY BALANCES EXPORT
+------------------------------------
+
+Add:
+
+- Export to Excel.
+- Export to PDF.
+
+Location:
+Existing Inventory Balances screen.
+
+EXPORT REQUIREMENTS:
+
+1. Export all records matching the current filters.
+2. Do not export only the currently displayed page.
+3. Preserve applied filters and sorting.
+4. Respect the current user's warehouse permissions.
+5. Use backend filtering and export logic.
+
+Include the relevant available fields, such as:
+
+- Product Code.
+- Product Name.
+- Category.
+- Warehouse.
+- Available Quantity.
+- Damaged Quantity.
+- Expired Quantity.
+- Total Quantity.
+- Company-Wide Average Cost.
+- Inventory Value.
+
+Use the existing inventory definitions and stock statuses.
+Do not invent additional stock classifications.
+
+For PDF:
+
+- Support Arabic and English.
+- Support RTL and LTR.
+- Include company information.
+- Include report title and export date.
+- Use professional formatting.
+- Display monetary and quantity values correctly.
+- Include meaningful totals.
+
+IMPORTANT:
+Average Cost must use the company-wide costing rule,
+not warehouse-specific average cost.
+
+FEATURE 2: INVENTORY DOCUMENTS EXPORT
+-------------------------------------
+
+Add:
+
+- Export to Excel.
+- Export to PDF.
+
+Location:
+Existing Inventory Documents screen.
+
+EXPORT REQUIREMENTS:
+
+1. Export all documents matching current filters.
+2. Do not export only the current page.
+3. Preserve filters and sorting.
+4. Respect existing permissions and warehouse access.
+5. Use actual persisted document data.
+
+Include relevant available fields:
+
+- Document Number.
+- Document Type.
+- Document Date.
+- Source Warehouse.
+- Destination Warehouse, when applicable.
+- Related Party, when applicable.
+- Total Quantity.
+- Status.
+- Notes, when applicable.
+
+Where appropriate, include document details and their
+product quantities.
+
+For PDF:
+
+- Support Arabic and English.
+- Support RTL and LTR.
+- Include company information.
+- Include report title and export date.
+- Use professional formatting.
+
+FEATURE 3: EXPIRATION REPORT EXPORT
+-----------------------------------
+
+Add:
+
+- Export to Excel.
+- Export to PDF.
+
+Location:
+Existing Expiration Report screen.
+
+EXPORT REQUIREMENTS:
+
+1. Export all records matching current filters.
+2. Preserve the applied expiration filters.
+3. Do not export only the current page.
+4. Respect warehouse permissions.
+5. Use existing expiration rules and settings.
+
+Include relevant available fields:
+
+- Product Code.
+- Product Name.
+- Warehouse.
+- Batch Number, if available.
+- Expiration Date.
+- Quantity.
+- Company-Wide Average Cost, if applicable.
+- Stock Value, if applicable.
+- Expiration Status.
+
+Clearly distinguish:
+
+- Expired.
+- Near Expiration.
+- Valid.
+
+Do not invent new expiration thresholds.
+Use the existing company settings.
+
+For PDF:
+
+- Support Arabic and English.
+- Support RTL and LTR.
+- Include company information.
+- Include report title and export date.
+- Use professional formatting.
+
+==================================================
+PART 3 — SUPPLIER PAYMENTS TAB
+==================================================
+
+Add a dedicated Supplier Payments tab under the
+existing Sales Management section, as requested.
+
+First inspect the existing navigation and financial
+transaction implementation.
+
+IMPORTANT:
+
+This feature is for displaying and managing access to
+existing supplier payment transactions.
+
+Do not create a duplicate supplier payment mechanism.
+
+If an existing supplier payment screen already exists,
+reuse or enhance it instead of creating duplicate functionality.
+
+SCREEN REQUIREMENTS:
+
+Display supplier payment transactions in a dedicated table.
+
+FILTERS:
+
+- Supplier.
+- Date From.
+- Date To.
+- Payment Method.
+- Treasury / Bank Account.
+- Payment Reference, where applicable.
+
+TABLE COLUMNS:
+
+- Payment Number.
+- Payment Date.
+- Supplier Name.
+- Amount.
+- Payment Method.
+- Treasury / Bank Account.
+- Reference Number.
+- Notes.
+- Status.
+
+ADDITIONAL REQUIREMENTS:
+
+1. Pagination.
+2. Sorting.
+3. Search.
+4. Server-side filtering.
+5. Display total payment amount for the filtered records.
+6. Respect existing authorization and permissions.
+7. Use the existing supplier payment services and APIs.
+8. Avoid duplicating financial posting logic.
+
+SUPPLIER PAYMENT EXPORT:
+
+Add:
+
+- Export to Excel.
+- Export to PDF.
+
+EXPORT REQUIREMENTS:
+
+1. Export all filtered records.
+2. Do not export only the current page.
+3. Preserve filters and sorting.
+4. Include total payment amounts.
+5. Include company information.
+6. Include report title and export date.
+7. Support Arabic and English.
+8. Support RTL and LTR.
+9. Use professional formatting.
+10. Respect all user permissions.
+
+FINANCIAL INTEGRITY:
+
+Supplier payments must remain connected to the existing
+supplier account and treasury/bank transaction system.
+
+When a supplier payment is approved:
+
+- Supplier outstanding balance decreases by the approved
+  payment amount.
+- Selected treasury or bank balance decreases by the
+  same amount.
+- The financial transaction is recorded exactly once.
+
+Do not duplicate or bypass existing financial logic.
+
+==================================================
+PART 4 — ENGINEERING REQUIREMENTS
+==================================================
+
+Follow the existing project architecture and
+GLOBAL ENGINEERING & DEVELOPMENT STANDARDS.
+
+1. Follow Clean Architecture and SOLID principles.
+2. Keep business logic in the appropriate backend layers.
+3. Do not implement business calculations in the UI.
+4. Use asynchronous operations.
+5. Use CancellationToken where appropriate.
+6. Use AsNoTracking for read-only queries.
+7. Use database-side filtering, sorting, and pagination.
+8. Avoid N+1 queries.
+9. Use DTO projections.
+10. Validate all business inputs on the backend.
+11. Use database transactions where required.
+12. Preserve existing permissions and authorization.
+13. Avoid duplicate business logic.
+14. Avoid unnecessary abstractions and dependencies.
+15. Follow existing logging and exception handling.
+16. Maintain Arabic and English localization.
+17. Preserve existing functionality.
+18. Avoid unrelated changes.
+
+EXPORT PERFORMANCE:
+
+- Reuse existing export libraries and services if available.
+- Do not introduce unnecessary export dependencies.
+- Export the complete filtered result, not only the current page.
+- Apply authorization before retrieving export data.
+- Handle large exports efficiently.
+- Avoid loading unnecessary columns and related entities.
+- Ensure PDF Arabic fonts are correctly supported.
+- Use consistent export formatting across the system.
+
+==================================================
+PART 5 — TESTING AND ACCEPTANCE CRITERIA
+==================================================
+
+BUG 1 — INTEGER QUANTITIES:
+
+- Whole number quantities are accepted.
+- Fractional quantities are rejected.
+- API requests containing fractional quantities are rejected.
+- Existing valid data remains intact.
+- Unit conversion remains correct.
+- Financial decimal precision is unchanged.
+
+BUG 2 — AUTOMATIC REFRESH:
+
+- Successful CRUD operations update affected views.
+- Approved purchases update inventory and costing.
+- Approved sales update inventory and balances.
+- Supplier payments update supplier and treasury/bank data.
+- Customer collections update customer and treasury/bank data.
+- Transfers update both warehouse balances.
+- Failed operations do not cause incorrect UI updates.
+- No full application reload is required.
+- No duplicate requests or inconsistent state.
+
+BUG 3 — COMPANY-WIDE COSTING:
+
+Test the following:
+
+Test 1:
+Main Warehouse:
+10 units × 100
+
+Sub-Warehouse:
+10 units × 120
+
+Expected company-wide average = 110.
+
+Test 2:
+Transfer 5 units between warehouses.
+
+Expected:
+- Total company quantity unchanged.
+- Total company inventory value unchanged.
+- Company-wide average unchanged.
+
+Test 3:
+Sell 2 units from any warehouse.
+
+Expected:
+- COGS = 2 × 110 = 220.
+- Historical sale cost is saved.
+- The sale does not use a warehouse-specific average.
+
+Test 4:
+Purchase additional quantities at a different cost.
+
+Expected:
+- Company-wide average recalculated correctly.
+- All warehouses use the updated average.
+
+Test 5:
+Verify inventory valuation.
+
+Expected:
+- Each warehouse uses the same company-wide average.
+- Sum of warehouse valuations equals total company valuation.
+
+Test 6:
+Verify historical sales.
+
+Expected:
+- Previously approved sales retain their original COGS.
+- Historical profit does not change when current average cost changes.
+
+EXPORT TESTS:
+
+For all export screens:
+
+- Excel files open correctly.
+- PDF files render correctly.
+- Arabic and English display correctly.
+- RTL and LTR are supported.
+- All filtered records are exported.
+- Exported totals match the database.
+- Filters are preserved.
+- Unauthorized data is never exported.
+- Large exports are handled efficiently.
+
+SUPPLIER PAYMENTS TESTS:
+
+- Supplier payments display correctly.
+- Filters work correctly.
+- Pagination and sorting work correctly.
+- Supplier balances match payment transactions.
+- Treasury/bank balances match payment transactions.
+- Payments are not posted twice.
+- Exported data matches the screen and database.
+
+==================================================
+PART 6 — EXECUTION STRATEGY
+==================================================
+
+Do not implement everything blindly.
+
+PHASE 1 — INSPECTION:
+
+Inspect:
+
+- Solution and project structure.
+- Inventory entities and stock transaction logic.
+- Product quantity data types.
+- Current costing implementation.
+- Warehouse stock balances.
+- Purchase and sales posting logic.
+- Returns and adjustments.
+- Supplier payment implementation.
+- UI state management and refresh mechanisms.
+- Existing export services and libraries.
+- Existing permissions and navigation.
+- Database schema and historical data dependencies.
+
+PHASE 2 — TECHNICAL ANALYSIS:
+
+Present a report for each of the three bugs:
+
+- Actual root cause.
+- Affected projects and components.
+- Proposed solution.
+- Required database changes.
+- Migration impact.
+- Existing data risks.
+- Tests needed.
+
+For the costing issue, explicitly confirm whether the current
+implementation calculates cost per warehouse or across
+the company.
+
+Do not assume the current implementation is correct.
+
+PHASE 3 — BUSINESS RULE VALIDATION:
+
+Identify only genuinely undefined business rules.
+
+Do not ask again about decisions already documented
+in PROJECT_GUIDELINES.md.
+
+If a costing decision affects historical data or financial
+results and is not defined, explain the alternatives
+and ask for approval.
+
+PHASE 4 — IMPLEMENT CRITICAL BUG FIXES:
+
+Implement:
+
+1. Integer-only quantities.
+2. Automatic UI refresh and synchronization.
+3. Company-wide Moving Weighted Average.
+
+Test each bug before proceeding.
+
+PHASE 5 — INVENTORY EXPORTS:
+
+Implement:
+
+1. Inventory Balances Excel/PDF.
+2. Inventory Documents Excel/PDF.
+3. Expiration Report Excel/PDF.
+
+PHASE 6 — SUPPLIER PAYMENTS:
+
+Implement the Supplier Payments tab and its Excel/PDF exports.
+
+PHASE 7 — REGRESSION TESTING:
+
+Test existing purchasing, sales, inventory, warehouse
+transfers, returns, supplier payments, customer collections,
+and financial workflows.
+
+Ensure existing functionality remains intact.
+
+==================================================
+FINAL DELIVERY REPORT
+==================================================
+
+Provide:
+
+1. Summary of each bug and its actual root cause.
+2. Files and components changed.
+3. Database migrations created.
+4. Data migration and reconciliation details.
+5. Features implemented.
+6. Automated tests executed.
+7. Test results.
+8. Manual testing instructions.
+9. Any remaining issues.
+10. Any business decisions requiring approval.
+
+Never claim that a feature is complete without testing it.
+
+Never silently modify historical financial or inventory data.
+
+Do not proceed to the next phase if a critical test fails.
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-11-16T16:55:35+02:00.
+</ADDITIONAL_METADATA>
